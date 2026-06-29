@@ -1,0 +1,67 @@
+POST /api/v1/crm/ingest HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+
+{
+  "id": "crm_001",
+  "type": "customer",
+  "metadata": {
+    "source": "salesforce",
+    "customer_segment": "enterprise",
+    "region": "us-west"
+  },
+  "content": "Enterprise customer account with high-value contracts"
+}
+
+###
+
+GET /health HTTP/1.1
+Host: localhost:8080
+
+###
+
+GET /api/v1/crm/data HTTP/1.1
+Host: localhost:8080
+
+###
+
+POST /api/v1/vectors/index HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+
+{
+  "id": "vec_001",
+  "vector": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+  "metadata": {
+    "source": "crm_001",
+    "model": "sentence-transformer",
+    "dimension": 8
+  }
+}
+
+###
+
+GET /api/v1/vectors/search?query=enterprise+customer&top_k=5 HTTP/1.1
+Host: localhost:8080
+
+###
+
+POST /api/v1/stream/produce HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+
+{
+  "topic": "crm-data",
+  "key": "crm_001_update",
+  "value": {
+    "event": "customer_updated",
+    "customer_id": "crm_001",
+    "updated_fields": ["phone", "address"]
+  },
+  "timestamp": 1704067200000
+}
+
+###
+
+GET /api/v1/stream/consume?topic=crm-data HTTP/1.1
+Host: localhost:8080
